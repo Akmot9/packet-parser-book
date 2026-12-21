@@ -53,9 +53,9 @@ dependencies = [
 
 [[package]]
 name = "packet_parser"
-version = "13.3.0"
+version = "13.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "7a6a0f81f240aec54fce2e6e5c06b5ae4ac8cd046fec38b10ea95b84dbbf1a02"
+checksum = "fee46a03585516198558a7d7fd8a9fde59019d4709f7e5a2954eaf1c646bc8bc"
 dependencies = [
  "serde",
  "thiserror",
