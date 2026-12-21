@@ -40,6 +40,7 @@ A label written with "then" has a port rule and a blind rule: the port rule is t
 | `ModbusUDP` | port | UDP 502 | [Modbus over UDP](./modbus.md#modbus-over-udp) | 38 datagrams | 12.0.0 |
 | `MQTT` | blind | TCP | rule 88 of the [Application](./application.md#reading-the-table) | none | 5.0.0 or earlier |
 | `NAT-keepalive` | port | UDP 4500 | [ESP](./esp.md#in-udp-4500-behind-a-nat) | none | 11.6.0 |
+| `NBDS` | port | UDP 138 | [NBDS](./nbds.md) | 179 datagrams | 13.4.0 |
 | `NBNS` | port | UDP 137 | rule 17 of the [Application](./application.md#reading-the-table) | none | 10.4.0 |
 | `NBSS` | port | TCP 139, 445 | rule 19 of the [Application](./application.md#reading-the-table) | none | 10.4.0 |
 | `NMF` | blind | TCP | [NMF](./nmf.md) | 23 segments | 13.3.0 |
@@ -66,6 +67,7 @@ A label written with "then" has a port rule and a blind rule: the port rule is t
 | `SSH` | blind | TCP | rules 72, 75 of the [Application](./application.md#reading-the-table) | none | 10.1.0 |
 | `STANAG 5066` | port | TCP 5066 | [STANAG 5066 SIS](./stanag5066.md) | 34 segments | 11.6.0 |
 | `STP` | link layer | no transport | [STP](./stp.md) | none | 10.4.0 |
+| `Syslog` | port | UDP 514, TCP 514, 601 | [Syslog](./syslog.md) | 341 payloads | 13.4.0 |
 | `TLS` | blind | TCP | [TLS](./tls.md) | counts and digests | 5.0.0 or earlier |
 | `UMAS` | port and blind | TCP 502, then any TCP port | [Modbus/TCP and UMAS](./modbus.md) | 601 segments, with ModbusTCP | 11.1.0 |
 | `Unknown` | no rule matched | any | [Application](./application.md#how-the-label-is-chosen-one-ordered-table) | not a protocol | 5.0.0 or earlier |

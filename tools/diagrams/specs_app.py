@@ -840,5 +840,81 @@ ONCRPC = {
     ]},
 }
 
+
+# Syslog (13.4.0): the bytes of the crate's unit-test fixture RFC5424_TCP,
+# frame 81 of ndpi_syslog.pcap. The timestamp, the hostname, the app-name
+# and the text are summarised, not drawn.
+SYSLOG = {
+    "out": "images/application/syslog_rfc5424.svg",
+    "title": "Syslog: a priority, a version, five header fields",
+    "subtitle": "frame 81 of ndpi_syslog.pcap, TCP 49948 → 52173 · 136 bytes, one RFC 5424 message ended by LF",
+    "desc": "The RFC 5424 message of frame 81 of ndpi_syslog.pcap, 32 bits per row: the priority, the digits 22 between angle brackets, then the version 1 and a space; the five header fields separated by spaces, the timestamp 2021-04-18T14:51:48+04:00, the hostname iPhone7,2, the app-name com.dts.freefireth, and a dash for the nil process ID and the nil message ID; then the structured data, a dash, the text of the message and the LF that ends the frame; SyslogFrame gives no octet count, and its message gives the priority, facility 2 and severity 6, the version 1, and the five header fields on demand, nil values as None.",
+    "palette": "app",
+    "fields": [
+        {"label": "<", "hex": "3c", "color": "orange", "emph": True},
+        {"label": "PRI · 22", "hex": "3232", "color": "orange"},
+        {"label": ">", "hex": "3e", "color": "orange"},
+        {"label": "Version 1", "hex": "31", "color": "yellow", "emph": True},
+        {"label": "SP", "hex": "20"},
+        {"label": "Timestamp · 20…", "hex": "3230", "color": "cream"},
+        {"skip": "… 23 more bytes of timestamp, 21-04-18T14:51:48+04:00, and SP"},
+        {"skip": "… HOSTNAME iPhone7,2, SP, APP-NAME com.dts.freefireth, SP · 29 bytes"},
+        {"label": "PROCID · -", "hex": "2d", "color": "yellow"},
+        {"label": "SP", "hex": "20"},
+        {"label": "MSGID · -", "hex": "2d", "color": "yellow"},
+        {"label": "SP", "hex": "20"},
+        {"label": "SD · -", "hex": "2d"},
+        {"label": "SP", "hex": "20"},
+        {"label": "MSG · [1", "hex": "5b31"},
+        {"skip": "… 66 more bytes of text, then the LF that ends the frame"},
+    ],
+    "card": {"title": "SyslogFrame · message", "width": 260, "fields": [
+        {"name": "octet_count", "value": "None · a frame ended by LF", "arrow": 15, "arrow_color": "gray"},
+        {"name": "priority", "value": "22", "color": "orange", "arrow": 1},
+        {"name": "facility(), severity()", "value": "22 >> 3 = 2, 22 & 7 = 6", "color": "orange"},
+        {"name": "version", "value": "Some(1) · RFC 5424", "color": "yellow", "arrow": 3, "arrow_color": "dark"},
+        {"name": "header().timestamp", "value": "2021-04-18T14:51:48+04:00", "color": "cream", "arrow": 5, "arrow_color": "dark"},
+        {"name": "hostname, app_name", "value": "iPhone7,2 · com.dts.freefireth", "color": "cream", "arrow": 7, "arrow_color": "dark"},
+        {"name": "procid, msgid", "value": "None, None · the nil value", "color": "yellow", "arrow": 8, "arrow_color": "dark"},
+        {"name": "header().rest", "value": "&[u8], 70 · SD and text, no LF", "arrow": 12, "arrow_color": "gray"},
+    ]},
+}
+
+# NBDS (13.4.0): the bytes of the crate's unit-test fixture
+# NBDS_ELECTION_HEX, frame 4 of smb-browser-elections.pcapng. The names and
+# the user data are summarised, not drawn.
+NBDS = {
+    "out": "images/application/nbds_datagram.svg",
+    "title": "NBDS: a 14-byte header, two names, user data",
+    "subtitle": "frame 4 of smb-browser-elections.pcapng, UDP 138 → 138 · 179 bytes, a group datagram of the Browser service",
+    "desc": "The NBDS datagram of frame 4 of smb-browser-elections.pcapng, 32 bits per row: message type 0x11, a direct group datagram; flags 0x02, a B node sending the first and only fragment; datagram ID 0x80d0; source IP 192.168.123.1 and source port 138; a datagram length of 165 and a packet offset of 0; then the source name OBSIDIAN<00> and the destination name SYNERITY<1d>, each 34 bytes, a length byte of 32, 32 bytes of first-level encoding and a null byte; then 97 bytes of user data, SMB on a mailslot; NbdsPacket keeps the type, the flags, the identifier, the source address and port, and a Datagram body with the length, the offset, the two decoded names and the user data as bytes.",
+    "palette": "app",
+    "fields": [
+        {"label": "Type 0x11", "hex": "11", "color": "orange", "emph": True},
+        {"label": "Flags", "hex": "02", "color": "orange"},
+        {"label": "DGM_ID", "hex": "80d0", "color": "cream"},
+        {"label": "Source IP · 192.168.123.1", "hex": "c0a87b01", "color": "cream"},
+        {"label": "Source port · 138", "hex": "008a", "color": "cream"},
+        {"label": "Length · 165", "hex": "00a5", "color": "yellow", "emph": True},
+        {"label": "Offset · 0", "hex": "0000", "color": "yellow"},
+        {"label": "Source name · 32, E…", "hex": "2045", "color": "orange"},
+        {"skip": "… 32 more bytes: OBSIDIAN<00> encoded, then a null byte"},
+        {"label": "Destination name · 32, FDFJ…", "hex": "20464446", "color": "orange"},
+        {"skip": "… 30 more bytes: SYNERITY<1d> encoded, then a null byte"},
+        {"label": "User data · FF S M B", "hex": "ff534d42"},
+        {"skip": "… 93 more bytes: SMB on \\MAILSLOT\\BROWSE, an election"},
+    ],
+    "card": {"title": "NbdsPacket", "width": 260, "fields": [
+        {"name": "message_type", "value": "DirectGroup · 0x11", "color": "orange", "arrow": 0},
+        {"name": "flags", "value": "node_type 0, first, not more", "color": "orange", "arrow": 1},
+        {"name": "datagram_id", "value": "0x80d0", "color": "cream", "arrow": 2, "arrow_color": "dark"},
+        {"name": "source_ip, source_port", "value": "192.168.123.1, 138", "color": "cream", "arrow": 3, "arrow_color": "dark"},
+        {"name": "length, packet_offset", "value": "165 = 179 − 14, 0", "color": "yellow", "arrow": 5, "arrow_color": "dark"},
+        {"name": "source_name", "value": "OBSIDIAN, suffix 0x00", "color": "orange", "arrow": 7},
+        {"name": "destination_name", "value": "SYNERITY, suffix 0x1d", "color": "orange", "arrow": 9},
+        {"name": "user_data", "value": "&[u8], 97 · not decoded", "arrow": 11, "arrow_color": "gray"},
+    ]},
+}
+
 ALL = [IKE, RADIUS, RDP, RTPS, RTPS_DDS, STANAG, WIREGUARD, BACNET, DIS, DNP3, IEC104, VALMET_DNA,
-       NTP, MODBUS, POSTGRESQL, HTTP, DNS, TLS, JAVA_RMI, SIP, DCERPC, NMF, RTCP, RTP, SKINNY, ONCRPC]
+       NTP, MODBUS, POSTGRESQL, HTTP, DNS, TLS, JAVA_RMI, SIP, DCERPC, NMF, RTCP, RTP, SKINNY, ONCRPC, SYSLOG, NBDS]

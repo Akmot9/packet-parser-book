@@ -17,6 +17,7 @@ mod internet_layer;
 mod ipsec;
 mod java_rmi;
 mod link_layer;
+mod nbds;
 mod nmf;
 mod oncrpc;
 mod remote_vpn;
@@ -25,6 +26,7 @@ mod scada;
 mod sip;
 mod skinny;
 mod shared;
+mod syslog;
 mod tls;
 
 /// Frame 1 of the crate's README example: Ethernet / IPv4 / TCP 443 -> 49416,
