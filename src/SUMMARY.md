@@ -24,6 +24,8 @@
     - [Profinet](./profinet.md)
     - [GOOSE](./goose.md)
     - [LLDP](./lldp.md)
+    - [EAPOL](./eapol.md)
+    - [DEC MOP](./mop.md)
 
 - [Transport](./transport.md)
     - [TCP](./tcp.md)

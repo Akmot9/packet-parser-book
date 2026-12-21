@@ -88,6 +88,8 @@ These protocols sit below the application layer. The crate decodes them into a l
 | PTP over Ethernet | EtherType `0x88F7` | internet | [PTP](./ptp.md) | 3 328 messages, Ethernet and UDP |
 | GOOSE | EtherType `0x88B8` | internet | [GOOSE](./goose.md) | 494 frames |
 | LLDP | EtherType `0x88CC` | internet | [LLDP](./lldp.md) | 276 frames |
+| EAPOL | EtherType `0x888E` | internet | [EAPOL](./eapol.md) | 229 frames |
+| DEC MOP | EtherTypes `0x6001` and `0x6002` | internet | [DEC MOP](./mop.md) | none: Wireshark has no dissector |
 | Profinet | EtherType `0x8892` | internet | [Profinet](./profinet.md) | 232 frames |
 | ARP | EtherType `0x0806` | internet | [ARP](./arp.md) | none |
 | ESP, native | IP protocol 50 | transport | [ESP](./esp.md) | 323 packets, 8 of them native |

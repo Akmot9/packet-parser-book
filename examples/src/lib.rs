@@ -12,6 +12,7 @@ mod dcs;
 mod defense_a;
 mod defense_b;
 mod dns;
+mod eapol_mop;
 mod internet_layer;
 mod ipsec;
 mod java_rmi;
