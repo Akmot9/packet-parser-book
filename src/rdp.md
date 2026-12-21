@@ -7,7 +7,7 @@ Remote Desktop Protocol, MS-RDPBCGR, added in 11.6.0 ([#100](https://github.com/
 The rule is port-guarded, TCP 3389 (IANA `ms-wbt-server`) on either side:
 
 ```rust
-port_rule(ApplicationProtocol::Rdp, Guard::Tcp, is_rdp_tcp_port, ProbeId::Rdp),   // 3389
+port_rule(ApplicationProtocol::Rdp, Guard::Tcp, RDP_TCP_PORTS, ProbeId::Rdp),   // 3389
 ```
 
 A [blind probe](./application.md#three-detection-routes) is ruled out because none of the three layers is RDP's own: TPKT, COTP and MCS are also the stack of T.120 and of ISO over TCP. A server on another port is declared with `ParseConfig::decode_as(port, DecodeAsProtocol::Rdp)`, which runs the same probe under the same TCP guard ([Decode As](./application.md#decode-as)). The probe is `RdpPacket::try_from`, on the whole segment. `classify_payload` called with no port (`None`, `None`) never answers `"RDP"`.

@@ -29,7 +29,7 @@ pub struct PostgreSqlMessage<'a> {
 ## Detection: compatible shape on port 5432, strong proof elsewhere
 
 ```rust
-port_rule(ApplicationProtocol::PostgreSql, Guard::Tcp, is_postgresql_tcp_port, ProbeId::PostgresqlPort),  // 5432
+port_rule(ApplicationProtocol::PostgreSql, Guard::Tcp, POSTGRESQL_TCP_PORTS, ProbeId::PostgresqlPort),  // 5432
 // ... blind cascade, after EtherNet/IP:
 rule(ApplicationProtocol::PostgreSql, Guard::Tcp, ProbeId::Postgresql),
 ```

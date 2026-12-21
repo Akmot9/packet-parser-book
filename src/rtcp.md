@@ -47,14 +47,14 @@ The last datagram a phone sends at the end of a call (*tested*):
 
 | Where | Rule | Probe | Accepts |
 | --- | --- | --- | --- |
-| any UDP port | blind rule 75 | `ProbeId::RtcpBlind` | a datagram `RtcpCompound::try_from` accepts, opened by a Sender Report or a Receiver Report, or made of one feedback packet alone |
+| any UDP port | blind rule 85 | `ProbeId::RtcpBlind` | a datagram `RtcpCompound::try_from` accepts, opened by a Sender Report or a Receiver Report, or made of one feedback packet alone |
 | a UDP port declared with `ParseConfig::decode_as(port, DecodeAsProtocol::Rtcp)` | tried [before the table](./application.md#decode-as) | `ProbeId::Rtcp` | any datagram `RtcpCompound::try_from` accepts |
 
-RTCP has no port of its own: by convention it takes the port after the one of its RTP stream, and RFC 5761 lets both share one. Rule 75 is the last UDP rule of the [table](./application.md#reading-the-table): every probe with a stronger signature has had the datagram first.
+RTCP has no port of its own: by convention it takes the port after the one of its RTP stream, and RFC 5761 lets both share one. Rule 85 is the last UDP rule of the [table](./application.md#reading-the-table): every probe with a stronger signature has had the datagram first.
 
 RTCP has what RTP lacks. Each packet says its length, and the lengths must tile the datagram to its last byte. The packet type is one of eight values. Each type has a minimum size, which grows with its count: a Sender Report with two report blocks is at least 76 bytes. On top of the decoder, the blind rule asks for the opening RFC 3550 §6.1 imposes, a Sender Report or a Receiver Report first. It accepts one exception, the reduced-size RTCP of RFC 5506: a single feedback packet, type 205 or 206, alone in its datagram.
 
-`DecodeAsProtocol::Rtcp`, new in 13.3.0 and the last of the 34 variants, resolves to the label `RTCP`, the guard `Udp` and the probe `Rtcp`: on a declared port, any well-formed datagram is RTCP, whatever its first packet.
+`DecodeAsProtocol::Rtcp`, new in 13.3.0 and the last of the 34 variants of that release, resolves to the label `RTCP`, the guard `Udp` and the probe `Rtcp`: on a declared port, any well-formed datagram is RTCP, whatever its first packet.
 
 ## Validations
 

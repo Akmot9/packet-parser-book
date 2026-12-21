@@ -114,7 +114,7 @@ Several rules with the same label are **variants** of one protocol, such as a re
 
 ### What is refused
 
-The file is refused at its first mistake. `RulesError` gives the line, the column and the reason, in French. A rule must check at least **16 bits** with its patterns. Below that, a random payload matches more than once in 65 536, and a busy network would show the label on traffic that is not the protocol. A rule on a port alone is therefore impossible: a port is a convention, not proof (*tested*):
+The file is refused at its first mistake. `RulesError` gives the line, the column and the reason, in French. A rule must check at least **16 bits** with its patterns. Since 13.4.0 each bit of the payload counts once, however many patterns check it, and a rule has at most 64 patterns (`MAX_PATTERNS`), as it has at most 64 fields; until then the same byte checked twice counted twice ([#383](https://github.com/Akmot9/Packet-parser/issues/383)). Below that, a random payload matches more than once in 65 536, and a busy network would show the label on traffic that is not the protocol. A rule on a port alone is therefore impossible: a port is a convention, not proof (*tested*):
 
 ```rust
 {{#include ../examples/src/custom.rs:weak_rule}}

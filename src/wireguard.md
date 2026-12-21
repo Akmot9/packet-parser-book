@@ -19,8 +19,8 @@ The shape is what `WireGuardPacket::try_from` checks: a known type, and the exac
 // heuristic, the shape is enough for an initiation or a response, reserved
 // bytes included, and a cookie or data have zero reserved bytes. 51820 is an
 // ephemeral port: after the other port rules (#103).
-port_rule(ApplicationProtocol::WireGuard, Guard::Udp, is_wireguard_udp_port, ProbeId::WireGuardPort),
-port_rule(ApplicationProtocol::Ntp, Guard::Udp, is_ntp_udp_port, ProbeId::Ntp),
+port_rule(ApplicationProtocol::WireGuard, Guard::Udp, WIREGUARD_UDP_PORTS, ProbeId::WireGuardPort),
+port_rule(ApplicationProtocol::Ntp, Guard::Udp, NTP_UDP_PORTS, ProbeId::Ntp),
 // --- blind cascade ---
 // ...
 rule(ApplicationProtocol::Quic, Guard::Udp, ProbeId::QuicLongHeader),

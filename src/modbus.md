@@ -8,8 +8,8 @@ Modbus/TCP wraps each Modbus PDU in a seven-byte MBAP header; UMAS, the propriet
 
 ```rust
 // TCP 502 (IANA `mbap`): the MBAP envelope is enough, UMAS first
-port_rule(ApplicationProtocol::Umas, Guard::Tcp, is_modbus_tcp_port, ProbeId::Umas),
-port_rule(ApplicationProtocol::ModbusTcp, Guard::Tcp, is_modbus_tcp_port, ProbeId::ModbusTcp),
+port_rule(ApplicationProtocol::Umas, Guard::Tcp, MODBUS_TCP_PORTS, ProbeId::Umas),
+port_rule(ApplicationProtocol::ModbusTcp, Guard::Tcp, MODBUS_TCP_PORTS, ProbeId::ModbusTcp),
 // ... blind cascade, after SRVLOC:
 rule(ApplicationProtocol::Umas, Guard::Tcp, ProbeId::Umas),
 rule(ApplicationProtocol::ModbusTcp, Guard::Tcp, ProbeId::ModbusTcpBlind),
@@ -50,7 +50,7 @@ On **TCP 502**, `ProbeId::ModbusTcp` runs the decoder alone, `ModbusTcpPacket::t
 {{#include ../examples/src/shared.rs:modbus_lenient_on_port_502}}
 ```
 
-And an Active Directory bindResponse, frame 40035 of `pcaps_exemple/The-Ultimate-PCAP.pcapng`, which the decoder takes for an envelope (*tested*):
+And an Active Directory bindResponse, frame 40035 of `pcaps_exemple/The-Ultimate-PCAP.pcapng`, which the decoder takes for an envelope. The blind probe refuses it; since 13.4.0 the [LDAP](./ldap.md) port rule of TCP 389 names it first (*tested*):
 
 ```rust
 {{#include ../examples/src/shared.rs:modbus_ldap_lookalike}}
@@ -70,7 +70,7 @@ Modbus over UDP is not in the *Modbus Messaging on TCP/IP* specification, but de
 
 ```rust
 // right after the two rules of TCP 502
-port_rule(ApplicationProtocol::ModbusUdp, Guard::Udp, is_modbus_udp_port, ProbeId::ModbusTcp),
+port_rule(ApplicationProtocol::ModbusUdp, Guard::Udp, MODBUS_UDP_PORTS, ProbeId::ModbusTcp),
 ```
 
 The probe is the one of TCP 502, the decoder alone, and the decoder is the same, `ModbusTcpPacket::try_from`. The label is its own, `"ModbusUDP"` (`ApplicationProtocol::ModbusUdp`): `"ModbusTCP"` on a datagram would name the wrong transport. Another UDP port is declared with `DecodeAsProtocol::ModbusUdp`.

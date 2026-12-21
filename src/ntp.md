@@ -7,7 +7,7 @@ Network Time Protocol, RFC 5905, on UDP only. The module is `packet_parser::pars
 ## Detection: lenient on port 123, strict elsewhere
 
 ```rust
-port_rule(ApplicationProtocol::Ntp, Guard::Udp, is_ntp_udp_port, ProbeId::Ntp),  // 123, the last port rule
+port_rule(ApplicationProtocol::Ntp, Guard::Udp, NTP_UDP_PORTS, ProbeId::Ntp),  // 123, the last port rule
 // --- blind cascade ---
 rule(ApplicationProtocol::Ntp, Guard::Udp, ProbeId::NtpBlind),                    // the first blind rule
 ```

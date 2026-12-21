@@ -36,10 +36,10 @@ The three types and both variants are `#[non_exhaustive]`, and everything borrow
 
 | Where | Rule | Probe | Accepts |
 | --- | --- | --- | --- |
-| any TCP or UDP port | blind rule 63 | `ProbeId::Sip` | a head that `SipMessage::try_from` accepts, within the first `PROBE_CAP` bytes |
+| any TCP or UDP port | blind rule 73 | `ProbeId::Sip` | a head that `SipMessage::try_from` accepts, within the first `PROBE_CAP` bytes |
 | a port declared with `ParseConfig::decode_as(port, DecodeAsProtocol::Sip)` | tried [before the table](./application.md#decode-as) | `ProbeId::Sip` | the same |
 
-Rule 63 sits in the blind cascade of the [table](./application.md#reading-the-table), after the first SSH rule and just before HTTP. It has no transport guard: RFC 3261 §18 runs SIP over UDP and TCP alike. It has no port either. 5060 is the registered port, but a server may listen anywhere, and the content proves more than a port would. 5061 carries SIP inside TLS, which is labelled TLS: the crate does not decrypt.
+Rule 73 sits in the blind cascade of the [table](./application.md#reading-the-table), after the first SSH rule and just before HTTP. It has no transport guard: RFC 3261 §18 runs SIP over UDP and TCP alike. It has no port either. 5060 is the registered port, but a server may listen anywhere, and the content proves more than a port would. 5061 carries SIP inside TLS, which is labelled TLS: the crate does not decrypt.
 
 A rule without a port and without a transport can only stand on a strong signature, and SIP has one:
 
@@ -50,7 +50,7 @@ A rule without a port and without a transport can only stand on a strong signatu
 
 Before any of that, `may_start_sip` looks at the first bytes alone: a status line, or one of the 14 methods followed by a space. Almost every other payload stops there, at a constant cost. The two rules on either side cannot take a SIP message: the HTTP probe wants the version `HTTP/`, and SSDP, on UDP 1900, speaks HTTP too (`NOTIFY * HTTP/1.1`).
 
-`DecodeAsProtocol::Sip`, new in 13.2.0, resolves to the label `SIP`, the guard `Any` and the probe of rule 63. A declared port is tried before the table, so it wins over a port rule that would accept the payload first. Like every declared port, it does not lift a terminal port such as mDNS on UDP 5353.
+`DecodeAsProtocol::Sip`, new in 13.2.0, resolves to the label `SIP`, the guard `Any` and the probe of rule 73. A declared port is tried before the table, so it wins over a port rule that would accept the payload first. Like every declared port, it does not lift a terminal port such as mDNS on UDP 5353.
 
 A server's `100 Trying` to a REGISTER, with its headers in the order that server sends them (*tested*):
 
@@ -116,6 +116,7 @@ The body is what follows the empty line, cut at `Content-Length` when the header
 | CSeq | a number below 2<sup>31</sup>, blanks, one of the 14 methods, nothing after | `InvalidCseq` |
 | CSeq of a request | the method of the request line | `CseqMethodMismatch { request, cseq }` |
 | Content-Length | decimal digits | `InvalidContentLength` |
+| A header that is not a list | on one row only (RFC 3261 §7.3.1): two `Content-Length` rows would leave the end of the body undecided; until 13.4.0 the first one won ([#383](https://github.com/Akmot9/Packet-parser/issues/383)) | `DuplicateHeader(name)` |
 
 The checks run in this order, and the first failure is the error. A status line is recognized by its version, so `SIP/3.0 200 OK` is read as a request line, and fails with `UnknownMethod`.
 

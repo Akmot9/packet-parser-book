@@ -63,9 +63,9 @@ The body is not decoded: the presentation contexts of a Bind, the stub data of a
 
 | Where | Rule | Probe | Accepts |
 | --- | --- | --- | --- |
-| any TCP port | blind rule 77 | `ProbeId::DceRpc` | a PDU `DceRpcPdu::try_from` accepts, followed by nothing or by a second PDU it accepts |
+| any TCP port | blind rule 87 | `ProbeId::DceRpc` | a PDU `DceRpcPdu::try_from` accepts, followed by nothing or by a second PDU it accepts |
 
-DCE/RPC has no fixed port. TCP 135 is the endpoint mapper, a directory: it answers with the port of the service, drawn from a dynamic range, and the calls go there. A port rule would see the directory and miss the calls. Rule 77 sits at the end of the blind cascade of the [table](./application.md#reading-the-table), after NMF and before MQTT.
+DCE/RPC has no fixed port. TCP 135 is the endpoint mapper, a directory: it answers with the port of the service, drawn from a dynamic range, and the calls go there. A port rule would see the directory and miss the calls. Rule 87 sits at the end of the blind cascade of the [table](./application.md#reading-the-table), after NMF and before MQTT.
 
 The common header is enough to stand on, because sixteen bytes leave little freedom:
 
@@ -90,7 +90,7 @@ There is no `DecodeAsProtocol` variant: the rule has no port guard, so it alread
 | Fragment length | at least the header and the fixed fields of the type | `FragmentTooShort { frag_length, minimum }` |
 | Authentication length | when not zero, the value and its eight-byte trailer fit after those fields | `InvalidAuthLength { auth_length, frag_length }` |
 
-The checks run in this order, and the first failure is the error. The fixed fields are 8 bytes for a Request, a Response, a Bind, a Bind Ack and both Alter Context PDUs, 16 for a Fault, and none for the five others. What the decoder refuses, and the one cut it accepts (*tested*):
+The checks run in this order, and the first failure is the error. The fixed fields are 8 bytes for a Request, a Response, a Bind, a Bind Ack and both Alter Context PDUs, 16 for a Fault, 2 for a Bind Nak, its `provider_reject_reason` (C706 §12.6.4.5; until 13.4.0 a Bind Nak cut after the common header was accepted, [#383](https://github.com/Akmot9/Packet-parser/issues/383)), and none for the four others. What the decoder refuses, and the one cut it accepts (*tested*):
 
 ```rust
 {{#include ../examples/src/dcerpc.rs:dcerpc_refusals}}

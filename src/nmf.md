@@ -42,10 +42,10 @@ The message itself is not decoded. The payload of an envelope is a SOAP message,
 
 | Where | Rule | Probe | Accepts |
 | --- | --- | --- | --- |
-| any TCP port | blind rule 76 | `ProbeId::NmfBlind` | a segment `NmfSegment::try_from` accepts and that opens with a preamble or with a sized envelope in binary XML |
+| any TCP port | blind rule 86 | `ProbeId::NmfBlind` | a segment `NmfSegment::try_from` accepts and that opens with a preamble or with a sized envelope in binary XML |
 | a TCP port declared with `ParseConfig::decode_as(port, DecodeAsProtocol::Nmf)` | tried [before the table](./application.md#decode-as) | `ProbeId::Nmf` | any segment `NmfSegment::try_from` accepts |
 
-NMF has no registered port: 808 is the default of the Net.TCP port sharing service, and a service listens where its configuration says. Rule 76 sits near the end of the blind cascade of the [table](./application.md#reading-the-table), before DCE/RPC and MQTT. A decoder alone would be far too weak a probe: a record may be one byte long, and `0x07` proves nothing. The blind rule therefore accepts two openings only, each with a signature of several bytes:
+NMF has no registered port: 808 is the default of the Net.TCP port sharing service, and a service listens where its configuration says. Rule 86 sits near the end of the blind cascade of the [table](./application.md#reading-the-table), before DCE/RPC and MQTT. A decoder alone would be far too weak a probe: a record may be one byte long, and `0x07` proves nothing. The blind rule therefore accepts two openings only, each with a signature of several bytes:
 
 - **a preamble**: a Version record, 1.0, a Mode record, then a Via record whose text holds `://`. That is `00 01 00 01`, a mode from 1 to 4, `02`, a size and a URI in UTF-8;
 - **a sized envelope in binary XML**: the payload starts with the string table of [MC-NBFSE], a size followed by length-prefixed UTF-8 strings that fill it exactly, then `56 02 0B 01 73`. Those five bytes are the element `s:Envelope` of the static dictionary of [MC-NBFS] and the declaration of its prefix: the first bytes of every SOAP message in that encoding.
@@ -66,6 +66,7 @@ Everything else needs a declared port: the acknowledgement of the preamble and t
 | Mode | two bytes, and 1 to 4 | `TruncatedRecord`, `InvalidMode` |
 | Known encoding | two bytes | `TruncatedRecord` |
 | Size | at most five bytes, and a value that fits in 32 bits | `MalformedSize` |
+| Via length, sized envelope size | not zero ([MC-NMF] §2.2.3.3 and §2.2.4.1); `02 00` and `06 00` were read until 13.4.0 ([#383](https://github.com/Akmot9/Packet-parser/issues/383)) | `ZeroLength { record_type }` |
 | Via, extensible encoding, fault, upgrade request | the string is whole in the segment | `TruncatedRecord { record_type, expected, actual }` |
 | The same four | valid UTF-8 | `InvalidString { record_type }` |
 

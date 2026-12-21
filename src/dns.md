@@ -16,7 +16,7 @@ The Domain Name System (RFC 1035), with the two protocols that reuse its wire fo
 
 The three formats overlap on the wire. A unicast DNS query with RD set is a valid LLMNR header, since RD sits where LLMNR puts its T bit, and an mDNS query is a valid DNS query. Since 13.1.0 a recursive DNS response is a valid LLMNR header too: its RA bit falls in the Z bits, which an LLMNR receiver ignores. Only the port tells them apart, so each of the two link-local ports is [terminal](./glossary.md#terminal-port): when the probe of rule 14 or 15 refuses a datagram on its port, the dispatch stops and the flow has no application. A later rule would otherwise label a damaged mDNS message `"DNS"`.
 
-On port 53 the decoder alone decides. Off port 53, rule 59 asks for more, because a 12-byte header of plausible flags is weak evidence:
+On port 53 the decoder alone decides. Off port 53, rule 69 asks for more, because a 12-byte header of plausible flags is weak evidence:
 
 - the sections must end exactly where the datagram ends: a DNS message over UDP has no padding (RFC 1035 §4.2.1);
 - the four counts must not all be zero.
