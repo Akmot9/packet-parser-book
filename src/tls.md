@@ -8,7 +8,7 @@ The crate reads the envelope and nothing inside it. It does not decode the hands
 
 ## Detection: one blind rule on TCP
 
-Rule 61 of the [dispatch table](./application.md#reading-the-table) has a TCP guard, no port, and `TlsPacket::try_from` as its probe. A segment is `"TLS"` when it starts with a record header and holds the whole record:
+Rule 71 of the [dispatch table](./application.md#reading-the-table) has a TCP guard, no port, and `TlsPacket::try_from` as its probe. A segment is `"TLS"` when it starts with a record header and holds the whole record:
 
 - the first byte is a content type, 20 to 24;
 - the next two are a version, 3.1 to 3.4;
@@ -18,7 +18,7 @@ The probe looks at the first record only. What follows it in the segment is not 
 
 Port 443 plays no part. TLS is where its handshake is: on 443, on 8443, on a mail port after STARTTLS, on a database port after an `SSLRequest`. The rule comes late in the table, after every port rule and most blind ones, because five bytes are thin evidence next to a decoder that checks a whole message.
 
-That order explains a label that surprises at first. On port 3389, the [RDP](./rdp.md#detection-port-3389-then-tls) rule is tried first; once the server has selected TLS or CredSSP, the segments no longer start with a TPKT header, the RDP probe refuses them, and rule 61 labels them `"TLS"`. The same happens to [PostgreSQL](./postgresql.md) after an accepted `SSLRequest`. The label follows the bytes of each segment, not the history of the connection.
+That order explains a label that surprises at first. On port 3389, the [RDP](./rdp.md#detection-port-3389-then-tls) rule is tried first; once the server has selected TLS or CredSSP, the segments no longer start with a TPKT header, the RDP probe refuses them, and rule 71 labels them `"TLS"`. The same happens to [PostgreSQL](./postgresql.md) after an accepted `SSLRequest`. The label follows the bytes of each segment, not the history of the connection.
 
 A Client Hello, on port 443 and off it (*tested*):
 

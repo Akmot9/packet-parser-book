@@ -46,9 +46,9 @@ Nesting is bounded by `MAX_TUNNEL_DEPTH = 4`, an anti-loop guard against malform
 
 ### CAPWAP without an inner flow
 
-Only a CAPWAP data frame, an IEEE 802.11 data frame on UDP 5247, carries a conversation to peel. Until 13.3.0 everything else on the two CAPWAP ports was `"Unknown"`: the control channel on UDP 5246, in clear or under DTLS, the keep-alives of the data channel, fragments, and 802.11 management frames. Since 13.3.0 ([#355](https://github.com/Akmot9/Packet-parser/issues/355), PR [#360](https://github.com/Akmot9/Packet-parser/pull/360)) they are labelled `"CAPWAP"`, with no `inner`.
+Only a CAPWAP data frame, an IEEE 802.11 data frame on UDP 5247, carries a conversation to peel. Until 13.3.0 everything else on the two CAPWAP ports was `"Unknown"`: the control channel on UDP 5246, in clear or under DTLS, the keep-alives of the data channel, fragments, and 802.11 management frames. Since 13.3.0 ([#355](https://github.com/Akmot9/Packet-parser/issues/355), PR [#360](https://github.com/Akmot9/Packet-parser/pull/360)) they are labelled `"CAPWAP"`, with no `inner`. A keep-alive of the data channel has every header field at zero except HLEN and the K bit (RFC 5415 §4.4.1), its WBID included: 13.3.0 refused that zero WBID, and since 13.4.0 ([#383](https://github.com/Akmot9/Packet-parser/issues/383)) the rule admits this one form. A zero WBID is still refused everywhere else.
 
-The label comes from rule 74 of the [dispatch table](./application.md#reading-the-table), a port rule on UDP 5246 and 5247. Its probe accepts two shapes:
+The label comes from rule 84 of the [dispatch table](./application.md#reading-the-table), a port rule on UDP 5246 and 5247. Its probe accepts two shapes:
 
 - **a CAPWAP header** (RFC 5415 §4.3): version 0, a header length of at least two words that fits in the datagram, a wireless binding identifier that is not zero, reserved bits that are null, and neither the last-fragment bit nor a fragment offset without the fragment bit;
 - **the DTLS preamble**, followed by a DTLS 1.0 or 1.2 record. What the record carries is encrypted, and is not read.

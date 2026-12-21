@@ -47,7 +47,7 @@ In the table of `src/parse/dispatch/rules.rs`:
 // 4516 -> 4517 for the beacon, the observed ports. On these ports an unknown
 // message family is accepted with its body as bytes; elsewhere, the blind
 // probe below only accepts the two known families.
-port_rule(ApplicationProtocol::ValmetDna, Guard::Udp, is_valmet_dna_udp_port, ProbeId::ValmetDna),
+port_rule(ApplicationProtocol::ValmetDna, Guard::Udp, VALMET_DNA_UDP_PORTS, ProbeId::ValmetDna),
 // ...
 // --- blind cascade ---
 rule(ApplicationProtocol::Ntp, Guard::Udp, ProbeId::NtpBlind),

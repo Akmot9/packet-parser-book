@@ -7,7 +7,7 @@ Internet Key Exchange, in both its versions: IKEv1, RFC 2409 on the ISAKMP frame
 IKE travels over UDP: port 500 (IANA `isakmp`), and port 4500 (IANA `ipsec-nat-t`) behind a NAT (RFC 3948), or because the implementation chose that port. The rule of the [dispatch table](./application.md) is **port-guarded**, 500 or 4500 on either side:
 
 ```rust
-port_rule(ApplicationProtocol::Ike, Guard::Udp, is_ike_udp_port, ProbeId::Ike),   // 500, 4500
+port_rule(ApplicationProtocol::Ike, Guard::Udp, IKE_UDP_PORTS, ProbeId::Ike),   // 500, 4500
 ```
 
 There is no blind probe: a 28-byte header with a plausible version and length is not a signature strong enough to try on every datagram. The probe is `IkePacket::from_udp`, run on the whole datagram, as every probe but the four text ones since 11.7.0: the header's length must cover the message exactly. The rule sits among the port rules, after PostgreSQL's and right before the two other rules of port 4500, ESP and NAT-keepalive; the WireGuard rule of UDP 51820 comes later, so that an IKE packet whose peer drew 51820 as its ephemeral port keeps its label.
@@ -47,9 +47,9 @@ pub enum UdpEncapsulation<'a> {
 The marker sits where an ESP packet has its SPI, and an SPI of zero is reserved and never sent (RFC 4303 §2.1): no ESP packet starts with it. Port 4500 has three rules, in this order:
 
 ```rust
-port_rule(ApplicationProtocol::Ike, Guard::Udp, is_ike_udp_port,   ProbeId::Ike),          // 500, 4500
-port_rule(ApplicationProtocol::Esp, Guard::Udp, is_nat_t_udp_port, ProbeId::EspNatT),      // 4500
-port_rule(ApplicationProtocol::NatKeepalive, Guard::Udp, is_nat_t_udp_port, ProbeId::NatKeepalive), // 4500
+port_rule(ApplicationProtocol::Ike, Guard::Udp, IKE_UDP_PORTS,   ProbeId::Ike),          // 500, 4500
+port_rule(ApplicationProtocol::Esp, Guard::Udp, NAT_T_UDP_PORTS, ProbeId::EspNatT),      // 4500
+port_rule(ApplicationProtocol::NatKeepalive, Guard::Udp, NAT_T_UDP_PORTS, ProbeId::NatKeepalive), // 4500
 ```
 
 The IKE probe does not go through `classify`: `IkePacket::from_udp` tries the bare message first, as on port 500, and if that fails while the marker is there with something after it, it decodes what follows the marker. A bare IKE message on 4500 is therefore accepted too. The other two rules give the labels `"ESP"` and `"NAT-keepalive"`, described on the [ESP page](./esp.md#in-udp-4500-behind-a-nat); UDP 500 carries neither.

@@ -298,7 +298,7 @@ mod tests {
 
     // ANCHOR: modbus_ldap_lookalike
     #[test]
-    fn an_ldap_message_has_the_envelope_of_modbus_not_its_label() {
+    fn an_ldap_message_has_the_envelope_of_modbus_and_the_label_of_ldap() {
         let raw = hex::decode(LDAP_BIND_RESPONSE_HEX).unwrap();
         let flow = parse(LinkType::ETHERNET, &raw).unwrap();
         let payload = flow.transport.as_ref().unwrap().payload.unwrap();
@@ -314,8 +314,9 @@ mod tests {
         assert_eq!(usize::from(mbap.length) + 6, payload.len());
         assert_eq!((mbap.unit_identifier, mbap.pdu.function_code), (2, 1));
 
-        // On TCP 389 only the blind probe can label it, and it refuses.
-        assert_eq!(label(&flow), Some("Unknown"));
+        // The blind Modbus probe refuses it. Since 13.4.0 the LDAP port rule
+        // of TCP 389 comes first and names it; until then it was "Unknown".
+        assert_eq!(label(&flow), Some("LDAP"));
     }
     // ANCHOR_END: modbus_ldap_lookalike
 

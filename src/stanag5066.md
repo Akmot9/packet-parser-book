@@ -8,7 +8,7 @@ The unit is the S_PDU: the preamble `90 EB`, a version byte, two bytes of primit
 
 ```rust
 // among the port rules, after IKE, ESP and NAT-keepalive: TCP 5066 on either side
-port_rule(ApplicationProtocol::Stanag5066, Guard::Tcp, is_stanag5066_tcp_port, ProbeId::Stanag5066),
+port_rule(ApplicationProtocol::Stanag5066, Guard::Tcp, STANAG5066_TCP_PORTS, ProbeId::Stanag5066),
 ```
 
 with the probe

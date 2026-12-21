@@ -185,7 +185,7 @@ A body shorter than the fields its flags announce is `SubmessageTooShort`. Bytes
 **The checksum is not verified**: the decoder reads it and keeps it, it does not compute a CRC or an MD5 over the message. Two other things are checked, which tshark 4.6.6 does not check:
 
 - the **position**: a HEADER_EXTENSION comes right after the header, at offset 20, or not at all (§8.3.3.2, §8.3.7.3); anywhere else it is `MisplacedHeaderExtension { offset }`;
-- the **`messageLength`**, when L is set: one message per UDP datagram (§9.5), so it must equal the length of the datagram, else `HeaderExtensionLengthMismatch { declared, actual }`.
+- the **`messageLength`**, when L is set: where the message ends. Until 13.4.0 it had to be the length of the datagram (one message per UDP datagram, §9.5). A datagram may carry several messages, and RTI Connext 7.5 sends such datagrams: this field then says where each one ends. Since 13.4.0 ([#383](https://github.com/Akmot9/Packet-parser/issues/383)) the message ends at that length if it falls at the end of the datagram or right before another RTPS header; anywhere else it is `HeaderExtensionLengthMismatch { declared, actual }`. `RtpsMessage::rest()` returns what follows the message, `RtpsPacket::messages` iterates over the messages, and the probe asks that they tile the datagram. No capture of the corpus carries such a datagram: the crate tests it on synthetic bytes.
 
 No capture of the corpus carries a HEADER_EXTENSION (`rtps.sm.id == 0x00`: no frame), so the golden test and the histogram did not move. One, put by hand into frame 9 (*tested*):
 
@@ -207,7 +207,7 @@ The decoder of the message returns nine variants of `RtpsParseError`, in `packet
 | `SubmessageOverflow { id, offset, declared, available }` | `octetsToNextHeader` beyond the end of the message |
 | `SubmessageTooShort { id, offset, expected, actual }` | a body shorter than its kind requires (entity ids, sequence numbers, bitmap, the fields of a HEADER_EXTENSION) |
 | `MisplacedHeaderExtension { offset }` | a HEADER_EXTENSION that is not the first submessage (added in 11.7.0) |
-| `HeaderExtensionLengthMismatch { declared, actual }` | a HEADER_EXTENSION whose `messageLength` is not the length of the datagram (added in 11.7.0) |
+| `HeaderExtensionLengthMismatch { declared, actual }` | a HEADER_EXTENSION whose `messageLength` ends neither at the end of the datagram nor before another RTPS header (added in 11.7.0, relaxed in 13.4.0) |
 
 The refusal of an unknown identifier departs from the specification: rule 3 of DDSI-RTPS 2.5 §8.3.4.1 asks a receiver to ignore a submessage whose `submessageId` it does not know and to go on with the next one. The crate refuses the message instead, because the closed table of identifiers is part of the signature its blind probe relies on.
 

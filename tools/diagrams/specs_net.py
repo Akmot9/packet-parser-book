@@ -1,7 +1,9 @@
 """Feature #39: internet (GOOSE, LLDP) and transport (ESP, ICMPv4, ICMPv6)
 diagrams. Real frames: iti_GOOSE.pcap 1, cisagov_profinet_io_cm_mixed_1.pcap
 29, ikev2_s2s_ipsec_vpn_aes_gcm.pcapng 5, icmp_echo.pcapng 1,
-icmpv6_neighbor_solicitation.pcapng 1."""
+icmpv6_neighbor_solicitation.pcapng 1. Since 13.5.0, EAPOL and DEC MOP:
+wireshark_15982_eap-tls-frag.pcap 2 and The-Ultimate-PCAP.pcapng 23603, the
+bytes of the crate's unit-test fixtures (eapol.rs, mop.rs)."""
 
 GOOSE = {
     "out": "images/network/goose_struct.svg",
@@ -149,4 +151,67 @@ ICMPV6_NS = {
     ]},
 }
 
-ALL = [GOOSE, LLDP, ESP, ICMP_ECHO, ICMPV6_NS]
+EAPOL = {
+    "out": "images/network/eapol_struct.svg",
+    "title": "EAPOL: a 4-byte header, then the body",
+    "subtitle": "frame 2 of wireshark_15982_eap-tls-frag.pcap, EtherType 0x888E · 17 bytes, an EAP Response/Identity",
+    "desc": "The EAPOL frame of frame 2 of wireshark_15982_eap-tls-frag.pcap, after the EtherType 0x888E: version 1, packet type 0 (EAP-Packet), body length 13, then the 13-byte body, an EAP packet of RFC 3748: code 2 (Response), identifier 0x67, length 13, method type 1 (Identity) and the identity testuser; EapolFrame keeps the header as fields and the body as borrowed bytes, and eap() reads the EAP header from that body on demand.",
+    "palette": "transport",
+    "fields": [
+        {"label": "Version", "hex": "01", "color": "orange", "emph": True},
+        {"label": "Packet type", "hex": "00", "color": "orange"},
+        {"label": "Body length", "hex": "000d", "color": "orange"},
+        {"label": "EAP Code", "hex": "02", "color": "yellow", "emph": True},
+        {"label": "Identifier", "hex": "67", "color": "yellow"},
+        {"label": "EAP Length", "hex": "000d", "color": "yellow"},
+        {"label": "Type", "hex": "01", "color": "yellow"},
+        {"label": "Type-Data · testuser", "hex": "7465737475736572", "cont": "Type-Data, continued"},
+    ],
+    "card": {"title": "EapolFrame", "width": 250, "fields": [
+        {"name": "version", "value": "1", "color": "orange", "arrow": 0},
+        {"name": "packet_type", "value": "EapPacket (0)", "color": "orange", "arrow": 1},
+        {"name": "body_length", "value": "13", "color": "orange", "arrow": 2},
+        {"name": "body", "value": "&[u8] · 13 bytes, borrowed", "arrow": 3, "arrow_color": "dark"},
+        {"name": "padding", "value": "&[] · the frame is not padded"},
+        {"name": "eap()?.code · identifier", "value": "Response · 0x67", "color": "yellow", "arrow": 4, "arrow_color": "gray"},
+        {"name": "eap()?.length", "value": "13 · header included", "color": "yellow", "arrow": 5, "arrow_color": "gray"},
+        {"name": "eap()?.method_type", "value": "Some(1) · Identity", "color": "yellow", "arrow": 6, "arrow_color": "gray"},
+        {"name": "eap()?.data", "value": "b\"testuser\"", "arrow": 7, "arrow_color": "gray"},
+    ]},
+}
+
+MOP = {
+    "out": "images/network/mop_struct.svg",
+    "title": "DEC MOP: length, code, then a System ID",
+    "subtitle": "frame 23603 of The-Ultimate-PCAP.pcapng, EtherType 0x6002 · 61 bytes announced, a Cisco device",
+    "desc": "The DEC MOP message of frame 23603 of The-Ultimate-PCAP.pcapng, after the EtherType 0x6002: the data length 61, low byte first, the code 7 (System ID), the reserved byte and the receipt number 0, then ten information fields, each a 16-bit type low byte first, an 8-bit length and the value: MAINTENANCE VERSION 3.0.0, FUNCTIONS 0x0021, CONSOLE USER, the timer and the console sizes, HARDWARE ADDRESS 00:1e:7a:79:3f:10, COMMUNICATION DEVICE 121, DATA LINK 1 and DATA LINK BUFFER SIZE 1518; four bytes follow the announced length. MopMessage keeps the length, the code and the body, and system_id() reads the System ID fields from that body.",
+    "palette": "transport",
+    "fields": [
+        {"label": "Data length · 61", "hex": "3d00", "color": "orange", "emph": True},
+        {"label": "Code · 7", "hex": "07", "color": "orange"},
+        {"label": "Reserved", "hex": "00", "color": "yellow"},
+        {"label": "Receipt number", "hex": "0000", "color": "yellow"},
+        {"label": "type 1 · len 3", "hex": "010003", "color": "cream", "emph": True},
+        {"label": "version 3, ECO 0, 0", "hex": "030000"},
+        {"label": "type 2 · len 2", "hex": "020002", "color": "cream"},
+        {"label": "FUNCTIONS", "hex": "2100"},
+        {"skip": "type 3 · CONSOLE USER, 6 zeros"},
+        {"skip": "types 4, 5, 6 · timer 60 s, command 1496, response 256 (15 bytes)"},
+        {"label": "type 7 · len 6", "hex": "070006", "color": "cream"},
+        {"label": "HARDWARE ADDRESS", "hex": "001e7a793f10"},
+        {"skip": "type 100 · 121"},
+        {"skip": "type 400 · DATA LINK 1 (Ethernet) · type 401 · buffer 1518 (9 bytes)"},
+        {"label": "after the 61 bytes", "hex": "ef5e2714", "color": "orange"},
+    ],
+    "card": {"title": "MopMessage", "width": 250, "fields": [
+        {"name": "data_length", "value": "61 · code included", "color": "orange", "arrow": 0},
+        {"name": "code", "value": "MopCode::SystemId", "color": "orange", "arrow": 1},
+        {"name": "receipt_number", "value": "0 · via system_id()", "color": "yellow", "arrow": 3, "arrow_color": "dark"},
+        {"name": "system_id()?.fields()", "value": "10 MopInfoField", "color": "cream", "arrow": 4, "arrow_color": "gray"},
+        {"name": "fields[6].address()", "value": "00:1e:7a:79:3f:10", "arrow": 11, "arrow_color": "gray"},
+        {"name": "system_id()?.padding", "value": "&[] · no zero bytes at the end"},
+        {"name": "padding", "value": "&[u8] · 4 bytes, not checked", "color": "orange", "arrow": 14, "arrow_color": "dark"},
+    ]},
+}
+
+ALL = [GOOSE, LLDP, EAPOL, MOP, ESP, ICMP_ECHO, ICMPV6_NS]

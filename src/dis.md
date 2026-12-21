@@ -10,7 +10,7 @@ Like [ASTERIX](./asterix.md), DIS has neither a magic nor an IANA port. UDP 3000
 
 ```rust
 // among the port rules, right after PTP: UDP 3000 on either side
-port_rule(ApplicationProtocol::Dis, Guard::Udp, is_dis_udp_port, ProbeId::DisLenient),
+port_rule(ApplicationProtocol::Dis, Guard::Udp, DIS_UDP_PORTS, ProbeId::DisLenient),
 // in the blind cascade, after ASTERIX and before DNP3
 rule(ApplicationProtocol::Dis, Guard::Udp, ProbeId::Dis),
 ```

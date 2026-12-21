@@ -780,5 +780,199 @@ RTP = {
     ]},
 }
 
+# 13.4.0: the bytes are those of the crate's unit-test fixtures.
+SKINNY = {
+    "out": "images/application/skinny_messages.svg",
+    "title": "Skinny: two messages in one segment",
+    "subtitle": "frame 13 of ndpi_sccp_hw_conf_register.pcapng, TCP 46461 → 2000 · 316 bytes, header version 0x12, little-endian",
+    "desc": "The TCP payload of frame 13 of ndpi_sccp_hw_conf_register.pcapng, 32 bits per row, two Skinny messages one after the other, each opened by a twelve-byte little-endian header: a data length, a header version and a message identifier. The first message has a data length of 4, header version 0x12 and identifier 0x000F: the identifier alone, no body. The second has a data length of 296, header version 0x12 and identifier 0x0010, then 292 bytes of body; SkinnyMessage::messages gives the two messages in order, the header fields as numbers, the body as borrowed bytes, and rest() the bytes after a message.",
+    "palette": "app",
+    "fields": [
+        {"label": "data_length · 4", "hex": "04000000", "color": "orange", "emph": True},
+        {"label": "header_version · 0x12", "hex": "12000000", "color": "yellow"},
+        {"label": "message_id · 0x000F", "hex": "0f000000", "color": "cream"},
+        {"label": "data_length · 296", "hex": "28010000", "color": "orange", "emph": True},
+        {"label": "header_version · 0x12", "hex": "12000000", "color": "yellow"},
+        {"label": "message_id · 0x0010", "hex": "10000000", "color": "cream"},
+        {"label": "Body", "hex": "09000000"},
+        {"skip": "… 288 more bytes of body, not decoded"},
+    ],
+    "card": {"title": "SkinnyMessage::messages", "width": 260, "fields": [
+        {"name": "1 · data_length", "value": "4 · the identifier, no body", "color": "orange", "arrow": 0},
+        {"name": "1 · header_version", "value": "0x12", "color": "yellow", "arrow": 1, "arrow_color": "dark"},
+        {"name": "1 · message_id", "value": "0x000F · a number, no name", "color": "cream", "arrow": 2, "arrow_color": "dark"},
+        {"name": "1 · rest()", "value": "&[u8], 304 · the next message", "arrow": 3, "arrow_color": "gray"},
+        {"name": "2 · data_length", "value": "296 = 4 + 292", "color": "orange"},
+        {"name": "2 · message_id", "value": "0x0010", "color": "cream", "arrow": 5, "arrow_color": "dark"},
+        {"name": "2 · body", "value": "&[u8], 292 · not decoded", "arrow": 6, "arrow_color": "gray"},
+        {"name": "the segment", "value": "12 + 12 + 292 = 316 bytes"},
+    ]},
+}
+
+ONCRPC = {
+    "out": "images/application/oncrpc_call.svg",
+    "title": "ONC RPC: a call, in XDR",
+    "subtitle": "frame 1 of ndpi_nfsv2.pcap, UDP 3289 → 111 · 64 bytes, a call to the portmapper (rpcbind version 3, GETADDR)",
+    "desc": "The UDP payload of frame 1 of ndpi_nfsv2.pcap, 32 bits per row, every field a big-endian XDR integer: the transaction identifier 0x3841169f, the message type 0 for a call, the RPC version 2, program 100000, the portmapper, its version 3 and procedure 3; then the credentials, flavor 0 for AUTH_NONE and a length of 0, and the verifier, flavor 0 and a length of 0; then 24 bytes of arguments, which start with 100005, the program number of mountd. OncRpcMessage keeps the identifier and a call with the program, its version, the procedure, the two OncRpcAuth and the arguments as borrowed bytes.",
+    "palette": "app",
+    "fields": [
+        {"label": "xid", "hex": "3841169f", "color": "cream"},
+        {"label": "msg_type · 0, call", "hex": "00000000", "color": "orange", "emph": True},
+        {"label": "rpcvers · 2", "hex": "00000002", "color": "orange"},
+        {"label": "program · 100000", "hex": "000186a0", "color": "yellow", "emph": True},
+        {"label": "version · 3", "hex": "00000003", "color": "yellow"},
+        {"label": "procedure · 3", "hex": "00000003", "color": "yellow"},
+        {"label": "credentials · flavor 0", "hex": "00000000"},
+        {"label": "credentials · length 0", "hex": "00000000"},
+        {"label": "verifier · flavor 0", "hex": "00000000"},
+        {"label": "verifier · length 0", "hex": "00000000"},
+        {"label": "arguments · 100005", "hex": "000186a5"},
+        {"skip": "… 20 more bytes of arguments, not decoded"},
+    ],
+    "card": {"title": "OncRpcMessage", "width": 260, "fields": [
+        {"name": "xid", "value": "0x3841169f · its reply has it", "color": "cream", "arrow": 0, "arrow_color": "dark"},
+        {"name": "body", "value": "OncRpcBody::Call", "color": "orange", "arrow": 1},
+        {"name": "program, version, procedure", "value": "100000, 3, 3", "color": "yellow", "arrow": 3, "arrow_color": "dark"},
+        {"name": "program_name()", "value": "Some(\"portmapper\")", "color": "yellow"},
+        {"name": "credentials", "value": "OncRpcAuth · flavor 0, empty", "arrow": 6, "arrow_color": "gray"},
+        {"name": "verifier", "value": "OncRpcAuth · flavor 0, empty", "arrow": 8, "arrow_color": "gray"},
+        {"name": "arguments", "value": "&[u8], 24 · not decoded", "arrow": 10, "arrow_color": "gray"},
+    ]},
+}
+
+
+# Syslog (13.4.0): the bytes of the crate's unit-test fixture RFC5424_TCP,
+# frame 81 of ndpi_syslog.pcap. The timestamp, the hostname, the app-name
+# and the text are summarised, not drawn.
+SYSLOG = {
+    "out": "images/application/syslog_rfc5424.svg",
+    "title": "Syslog: a priority, a version, five header fields",
+    "subtitle": "frame 81 of ndpi_syslog.pcap, TCP 49948 → 52173 · 136 bytes, one RFC 5424 message ended by LF",
+    "desc": "The RFC 5424 message of frame 81 of ndpi_syslog.pcap, 32 bits per row: the priority, the digits 22 between angle brackets, then the version 1 and a space; the five header fields separated by spaces, the timestamp 2021-04-18T14:51:48+04:00, the hostname iPhone7,2, the app-name com.dts.freefireth, and a dash for the nil process ID and the nil message ID; then the structured data, a dash, the text of the message and the LF that ends the frame; SyslogFrame gives no octet count, and its message gives the priority, facility 2 and severity 6, the version 1, and the five header fields on demand, nil values as None.",
+    "palette": "app",
+    "fields": [
+        {"label": "<", "hex": "3c", "color": "orange", "emph": True},
+        {"label": "PRI · 22", "hex": "3232", "color": "orange"},
+        {"label": ">", "hex": "3e", "color": "orange"},
+        {"label": "Version 1", "hex": "31", "color": "yellow", "emph": True},
+        {"label": "SP", "hex": "20"},
+        {"label": "Timestamp · 20…", "hex": "3230", "color": "cream"},
+        {"skip": "… 23 more bytes of timestamp, 21-04-18T14:51:48+04:00, and SP"},
+        {"skip": "… HOSTNAME iPhone7,2, SP, APP-NAME com.dts.freefireth, SP · 29 bytes"},
+        {"label": "PROCID · -", "hex": "2d", "color": "yellow"},
+        {"label": "SP", "hex": "20"},
+        {"label": "MSGID · -", "hex": "2d", "color": "yellow"},
+        {"label": "SP", "hex": "20"},
+        {"label": "SD · -", "hex": "2d"},
+        {"label": "SP", "hex": "20"},
+        {"label": "MSG · [1", "hex": "5b31"},
+        {"skip": "… 66 more bytes of text, then the LF that ends the frame"},
+    ],
+    "card": {"title": "SyslogFrame · message", "width": 260, "fields": [
+        {"name": "octet_count", "value": "None · a frame ended by LF", "arrow": 15, "arrow_color": "gray"},
+        {"name": "priority", "value": "22", "color": "orange", "arrow": 1},
+        {"name": "facility(), severity()", "value": "22 >> 3 = 2, 22 & 7 = 6", "color": "orange"},
+        {"name": "version", "value": "Some(1) · RFC 5424", "color": "yellow", "arrow": 3, "arrow_color": "dark"},
+        {"name": "header().timestamp", "value": "2021-04-18T14:51:48+04:00", "color": "cream", "arrow": 5, "arrow_color": "dark"},
+        {"name": "hostname, app_name", "value": "iPhone7,2 · com.dts.freefireth", "color": "cream", "arrow": 7, "arrow_color": "dark"},
+        {"name": "procid, msgid", "value": "None, None · the nil value", "color": "yellow", "arrow": 8, "arrow_color": "dark"},
+        {"name": "header().rest", "value": "&[u8], 70 · SD and text, no LF", "arrow": 12, "arrow_color": "gray"},
+    ]},
+}
+
+# NBDS (13.4.0): the bytes of the crate's unit-test fixture
+# NBDS_ELECTION_HEX, frame 4 of smb-browser-elections.pcapng. The names and
+# the user data are summarised, not drawn.
+NBDS = {
+    "out": "images/application/nbds_datagram.svg",
+    "title": "NBDS: a 14-byte header, two names, user data",
+    "subtitle": "frame 4 of smb-browser-elections.pcapng, UDP 138 → 138 · 179 bytes, a group datagram of the Browser service",
+    "desc": "The NBDS datagram of frame 4 of smb-browser-elections.pcapng, 32 bits per row: message type 0x11, a direct group datagram; flags 0x02, a B node sending the first and only fragment; datagram ID 0x80d0; source IP 192.168.123.1 and source port 138; a datagram length of 165 and a packet offset of 0; then the source name OBSIDIAN<00> and the destination name SYNERITY<1d>, each 34 bytes, a length byte of 32, 32 bytes of first-level encoding and a null byte; then 97 bytes of user data, SMB on a mailslot; NbdsPacket keeps the type, the flags, the identifier, the source address and port, and a Datagram body with the length, the offset, the two decoded names and the user data as bytes.",
+    "palette": "app",
+    "fields": [
+        {"label": "Type 0x11", "hex": "11", "color": "orange", "emph": True},
+        {"label": "Flags", "hex": "02", "color": "orange"},
+        {"label": "DGM_ID", "hex": "80d0", "color": "cream"},
+        {"label": "Source IP · 192.168.123.1", "hex": "c0a87b01", "color": "cream"},
+        {"label": "Source port · 138", "hex": "008a", "color": "cream"},
+        {"label": "Length · 165", "hex": "00a5", "color": "yellow", "emph": True},
+        {"label": "Offset · 0", "hex": "0000", "color": "yellow"},
+        {"label": "Source name · 32, E…", "hex": "2045", "color": "orange"},
+        {"skip": "… 32 more bytes: OBSIDIAN<00> encoded, then a null byte"},
+        {"label": "Destination name · 32, FDFJ…", "hex": "20464446", "color": "orange"},
+        {"skip": "… 30 more bytes: SYNERITY<1d> encoded, then a null byte"},
+        {"label": "User data · FF S M B", "hex": "ff534d42"},
+        {"skip": "… 93 more bytes: SMB on \\MAILSLOT\\BROWSE, an election"},
+    ],
+    "card": {"title": "NbdsPacket", "width": 260, "fields": [
+        {"name": "message_type", "value": "DirectGroup · 0x11", "color": "orange", "arrow": 0},
+        {"name": "flags", "value": "node_type 0, first, not more", "color": "orange", "arrow": 1},
+        {"name": "datagram_id", "value": "0x80d0", "color": "cream", "arrow": 2, "arrow_color": "dark"},
+        {"name": "source_ip, source_port", "value": "192.168.123.1, 138", "color": "cream", "arrow": 3, "arrow_color": "dark"},
+        {"name": "length, packet_offset", "value": "165 = 179 − 14, 0", "color": "yellow", "arrow": 5, "arrow_color": "dark"},
+        {"name": "source_name", "value": "OBSIDIAN, suffix 0x00", "color": "orange", "arrow": 7},
+        {"name": "destination_name", "value": "SYNERITY, suffix 0x1d", "color": "orange", "arrow": 9},
+        {"name": "user_data", "value": "&[u8], 97 · not decoded", "arrow": 11, "arrow_color": "gray"},
+    ]},
+}
+
+
+LDAP = {
+    "out": "images/application/ldap_bind.svg",
+    "title": "LDAP: a simple bind, a BER SEQUENCE",
+    "subtitle": "frame 4 of ldap-and-search.pcap, TCP 40848 → 389 · 14 bytes, an OpenLDAP client binds anonymously",
+    "desc": "The BindRequest of frame 4 of ldap-and-search.pcap, 32 bits per row, BER tag, length, value: the SEQUENCE of the message, tag 0x30, length 12; the message identifier, an INTEGER of one byte, 1; the operation, tag 0x60 for [APPLICATION 0], BindRequest, length 7; then its body, the version, an INTEGER 3, the name, an empty OCTET STRING, and the simple authentication, tag 0x80, an empty password; LdapMessage keeps the identifier, the operation and the body as borrowed bytes, and bind_request() reads the version, the name and the authentication on demand.",
+    "palette": "app",
+    "fields": [
+        {"label": "SEQUENCE", "hex": "30", "color": "orange", "emph": True},
+        {"label": "Length 12", "hex": "0c", "color": "orange"},
+        {"label": "INTEGER", "hex": "02", "color": "yellow"},
+        {"label": "Length 1", "hex": "01", "color": "yellow"},
+        {"label": "message ID 1", "hex": "01", "color": "yellow", "emph": True},
+        {"label": "[APPL 0]", "hex": "60", "color": "cream", "emph": True},
+        {"label": "Length 7", "hex": "07", "color": "cream"},
+        {"label": "version 3", "hex": "020103"},
+        {"label": "name · empty", "hex": "0400"},
+        {"label": "simple [0] · empty", "hex": "8000"},
+    ],
+    "card": {"title": "LdapMessage", "width": 260, "fields": [
+        {"name": "wire_length()", "value": "2 + 12 = 14 · whole", "color": "orange", "arrow": 1},
+        {"name": "message_id", "value": "1", "color": "yellow", "arrow": 4, "arrow_color": "dark"},
+        {"name": "operation", "value": "LdapOperation::BindRequest", "color": "cream", "arrow": 5, "arrow_color": "dark"},
+        {"name": "body", "value": "&[u8], 7 · borrowed", "arrow": 7, "arrow_color": "gray"},
+        {"name": "controls", "value": "None"},
+        {"name": "bind_request()", "value": "version 3, name \"\", Simple(\"\")", "arrow": 9, "arrow_color": "gray"},
+    ]},
+}
+KERBEROS = {
+    "out": "images/application/kerberos_record.svg",
+    "title": "Kerberos: an AS-REQ in a TCP record",
+    "subtitle": "frame 1 of ndpi_kerberos.pcap, TCP 49157 → 88 · 239 bytes, a record mark then a DER message",
+    "desc": "The AS-REQ of frame 1 of ndpi_kerberos.pcap, 32 bits per row: the four-byte record mark of RFC 4120 §7.2.2, 235; the tag 0x6A of [APPLICATION 10], AS-REQ, and its length 232 on two bytes; the SEQUENCE, tag 0x30, length 229; the field [1], pvno, the INTEGER 5; the field [2], msg-type, the INTEGER 10 that repeats the tag; then 219 bytes of padata and of the request body; KerberosRecord keeps the length of the mark and the KerberosMessage, whose type, tag and msg-type agree, and the message reads the fields, the realm and the names on demand.",
+    "palette": "app",
+    "fields": [
+        {"label": "Record mark · 235", "hex": "000000eb", "color": "orange", "emph": True},
+        {"label": "[APPL 10]", "hex": "6a", "color": "yellow", "emph": True},
+        {"label": "Length 232", "hex": "81e8", "color": "yellow"},
+        {"label": "SEQUENCE", "hex": "30", "color": "cream"},
+        {"label": "Length 229", "hex": "81e5", "color": "cream"},
+        {"label": "[1] · 3", "hex": "a103"},
+        {"label": "pvno · INTEGER 5", "hex": "020105", "emph": True},
+        {"label": "[2] · 3", "hex": "a203"},
+        {"label": "msg-type · 10", "hex": "02010a", "emph": True},
+        {"skip": "… 219 bytes: padata [3], then req-body [4] with names and realm"},
+    ],
+    "card": {"title": "KerberosRecord", "width": 260, "fields": [
+        {"name": "length", "value": "235 · the message, whole", "color": "orange", "arrow": 0},
+        {"name": "message.message_type", "value": "AsReq · code() 10", "color": "yellow", "arrow": 1, "arrow_color": "dark"},
+        {"name": "message.wire_length()", "value": "3 + 232 = 235", "color": "yellow", "arrow": 2, "arrow_color": "dark"},
+        {"name": "field(1), field(2)", "value": "02 01 05 · 02 01 0A", "arrow": 6, "arrow_color": "gray"},
+        {"name": "realm()", "value": "happycraft.org", "arrow": 9, "arrow_color": "gray"},
+        {"name": "client_name()", "value": "1 · johnson-pc$"},
+        {"name": "service_name()", "value": "2 · krbtgt/happycraft.org"},
+    ]},
+}
+
 ALL = [IKE, RADIUS, RDP, RTPS, RTPS_DDS, STANAG, WIREGUARD, BACNET, DIS, DNP3, IEC104, VALMET_DNA,
-       NTP, MODBUS, POSTGRESQL, HTTP, DNS, TLS, JAVA_RMI, SIP, DCERPC, NMF, RTCP, RTP]
+       NTP, MODBUS, POSTGRESQL, HTTP, DNS, TLS, JAVA_RMI, SIP, DCERPC, NMF, RTCP, RTP,
+       SKINNY, ONCRPC, SYSLOG, NBDS, LDAP, KERBEROS]

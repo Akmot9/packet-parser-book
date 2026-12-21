@@ -12,16 +12,23 @@ mod dcs;
 mod defense_a;
 mod defense_b;
 mod dns;
+mod eapol_mop;
 mod internet_layer;
 mod ipsec;
 mod java_rmi;
+mod kerberos;
+mod ldap;
 mod link_layer;
+mod nbds;
 mod nmf;
+mod oncrpc;
 mod remote_vpn;
 mod rtp;
 mod scada;
 mod sip;
+mod skinny;
 mod shared;
+mod syslog;
 mod tls;
 
 /// Frame 1 of the crate's README example: Ethernet / IPv4 / TCP 443 -> 49416,
@@ -71,7 +78,7 @@ mod tests {
     fn protocol_index_lists_every_label() {
         use packet_parser::ApplicationProtocol;
         let page = include_str!("../../src/protocols.md");
-        let table = page.split("## The 60 labels").nth(1).unwrap().split("\n## ").next().unwrap();
+        let table = page.split("## The 66 labels").nth(1).unwrap().split("\n## ").next().unwrap();
         let listed: Vec<&str> =
             table.lines().filter_map(|l| l.strip_prefix("| `")?.split('`').next()).collect();
         for protocol in ApplicationProtocol::ALL {
@@ -281,9 +288,9 @@ mod tests {
             .iter()
             .map(|protocol| format!("{protocol:?}"))
             .collect();
-        assert_eq!(offered.len(), 34);
+        assert_eq!(offered.len(), 40);
         assert_eq!(offered.first().map(String::as_str), Some("Ftp"));
-        assert_eq!(offered.last().map(String::as_str), Some("Rtcp"));
+        assert_eq!(offered.last().map(String::as_str), Some("OncRpc"));
 
         // The entry the user picks goes to `decode_as` as it is.
         let picked = DecodeAsProtocol::ALL[0];
