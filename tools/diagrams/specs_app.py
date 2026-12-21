@@ -916,5 +916,63 @@ NBDS = {
     ]},
 }
 
+
+LDAP = {
+    "out": "images/application/ldap_bind.svg",
+    "title": "LDAP: a simple bind, a BER SEQUENCE",
+    "subtitle": "frame 4 of ldap-and-search.pcap, TCP 40848 → 389 · 14 bytes, an OpenLDAP client binds anonymously",
+    "desc": "The BindRequest of frame 4 of ldap-and-search.pcap, 32 bits per row, BER tag, length, value: the SEQUENCE of the message, tag 0x30, length 12; the message identifier, an INTEGER of one byte, 1; the operation, tag 0x60 for [APPLICATION 0], BindRequest, length 7; then its body, the version, an INTEGER 3, the name, an empty OCTET STRING, and the simple authentication, tag 0x80, an empty password; LdapMessage keeps the identifier, the operation and the body as borrowed bytes, and bind_request() reads the version, the name and the authentication on demand.",
+    "palette": "app",
+    "fields": [
+        {"label": "SEQUENCE", "hex": "30", "color": "orange", "emph": True},
+        {"label": "Length 12", "hex": "0c", "color": "orange"},
+        {"label": "INTEGER", "hex": "02", "color": "yellow"},
+        {"label": "Length 1", "hex": "01", "color": "yellow"},
+        {"label": "message ID 1", "hex": "01", "color": "yellow", "emph": True},
+        {"label": "[APPL 0]", "hex": "60", "color": "cream", "emph": True},
+        {"label": "Length 7", "hex": "07", "color": "cream"},
+        {"label": "version 3", "hex": "020103"},
+        {"label": "name · empty", "hex": "0400"},
+        {"label": "simple [0] · empty", "hex": "8000"},
+    ],
+    "card": {"title": "LdapMessage", "width": 260, "fields": [
+        {"name": "wire_length()", "value": "2 + 12 = 14 · whole", "color": "orange", "arrow": 1},
+        {"name": "message_id", "value": "1", "color": "yellow", "arrow": 4, "arrow_color": "dark"},
+        {"name": "operation", "value": "LdapOperation::BindRequest", "color": "cream", "arrow": 5, "arrow_color": "dark"},
+        {"name": "body", "value": "&[u8], 7 · borrowed", "arrow": 7, "arrow_color": "gray"},
+        {"name": "controls", "value": "None"},
+        {"name": "bind_request()", "value": "version 3, name \"\", Simple(\"\")", "arrow": 9, "arrow_color": "gray"},
+    ]},
+}
+KERBEROS = {
+    "out": "images/application/kerberos_record.svg",
+    "title": "Kerberos: an AS-REQ in a TCP record",
+    "subtitle": "frame 1 of ndpi_kerberos.pcap, TCP 49157 → 88 · 239 bytes, a record mark then a DER message",
+    "desc": "The AS-REQ of frame 1 of ndpi_kerberos.pcap, 32 bits per row: the four-byte record mark of RFC 4120 §7.2.2, 235; the tag 0x6A of [APPLICATION 10], AS-REQ, and its length 232 on two bytes; the SEQUENCE, tag 0x30, length 229; the field [1], pvno, the INTEGER 5; the field [2], msg-type, the INTEGER 10 that repeats the tag; then 219 bytes of padata and of the request body; KerberosRecord keeps the length of the mark and the KerberosMessage, whose type, tag and msg-type agree, and the message reads the fields, the realm and the names on demand.",
+    "palette": "app",
+    "fields": [
+        {"label": "Record mark · 235", "hex": "000000eb", "color": "orange", "emph": True},
+        {"label": "[APPL 10]", "hex": "6a", "color": "yellow", "emph": True},
+        {"label": "Length 232", "hex": "81e8", "color": "yellow"},
+        {"label": "SEQUENCE", "hex": "30", "color": "cream"},
+        {"label": "Length 229", "hex": "81e5", "color": "cream"},
+        {"label": "[1] · 3", "hex": "a103"},
+        {"label": "pvno · INTEGER 5", "hex": "020105", "emph": True},
+        {"label": "[2] · 3", "hex": "a203"},
+        {"label": "msg-type · 10", "hex": "02010a", "emph": True},
+        {"skip": "… 219 bytes: padata [3], then req-body [4] with names and realm"},
+    ],
+    "card": {"title": "KerberosRecord", "width": 260, "fields": [
+        {"name": "length", "value": "235 · the message, whole", "color": "orange", "arrow": 0},
+        {"name": "message.message_type", "value": "AsReq · code() 10", "color": "yellow", "arrow": 1, "arrow_color": "dark"},
+        {"name": "message.wire_length()", "value": "3 + 232 = 235", "color": "yellow", "arrow": 2, "arrow_color": "dark"},
+        {"name": "field(1), field(2)", "value": "02 01 05 · 02 01 0A", "arrow": 6, "arrow_color": "gray"},
+        {"name": "realm()", "value": "happycraft.org", "arrow": 9, "arrow_color": "gray"},
+        {"name": "client_name()", "value": "1 · johnson-pc$"},
+        {"name": "service_name()", "value": "2 · krbtgt/happycraft.org"},
+    ]},
+}
+
 ALL = [IKE, RADIUS, RDP, RTPS, RTPS_DDS, STANAG, WIREGUARD, BACNET, DIS, DNP3, IEC104, VALMET_DNA,
-       NTP, MODBUS, POSTGRESQL, HTTP, DNS, TLS, JAVA_RMI, SIP, DCERPC, NMF, RTCP, RTP, SKINNY, ONCRPC, SYSLOG, NBDS]
+       NTP, MODBUS, POSTGRESQL, HTTP, DNS, TLS, JAVA_RMI, SIP, DCERPC, NMF, RTCP, RTP,
+       SKINNY, ONCRPC, SYSLOG, NBDS, LDAP, KERBEROS]

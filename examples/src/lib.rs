@@ -16,6 +16,8 @@ mod eapol_mop;
 mod internet_layer;
 mod ipsec;
 mod java_rmi;
+mod kerberos;
+mod ldap;
 mod link_layer;
 mod nbds;
 mod nmf;

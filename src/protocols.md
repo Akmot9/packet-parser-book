@@ -34,6 +34,8 @@ A label written with "then" has a port rule and a blind rule: the port rule is t
 | `IKE` | port | UDP 500, 4500 | [IKE](./ike.md) | 535 messages | 11.6.0 |
 | `IP-in-IP` | tunnel | IP protocols 4 and 41 | [Tunnels](./tunnels.md#supported-tunnels) | none | 10.4.0 |
 | `Java RMI` | port and blind | TCP 1099, then any TCP port | [Java RMI](./java_rmi.md) | 236 segments | 13.0.0 |
+| `Kerberos` | port | UDP 88, TCP 88 | [Kerberos](./kerberos.md) | 453 messages | 13.4.0 |
+| `LDAP` | port | TCP 389, 3268, UDP 389 | [LDAP](./ldap.md) | 519 payloads | 13.4.0 |
 | `LLMNR` | port, terminal | UDP 5355 | [DNS, mDNS and LLMNR](./dns.md#mdns-and-llmnr) | none | 10.4.0 |
 | `mDNS` | port, terminal | UDP 5353 | [DNS, mDNS and LLMNR](./dns.md#mdns-and-llmnr) | none | 9.0.0 |
 | `ModbusTCP` | port and blind | TCP 502, then any TCP port | [Modbus/TCP and UMAS](./modbus.md) | 601 segments, with UMAS | 5.0.0 or earlier |

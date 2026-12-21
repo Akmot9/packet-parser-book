@@ -45,6 +45,8 @@
     - [IEC 60870-5-104](./iec104.md)
     - [IKE](./ike.md)
     - [Java RMI](./java_rmi.md)
+    - [Kerberos](./kerberos.md)
+    - [LDAP](./ldap.md)
     - [Modbus/TCP and UMAS](./modbus.md)
     - [NBDS](./nbds.md)
     - [NMF](./nmf.md)
