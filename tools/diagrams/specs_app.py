@@ -780,5 +780,65 @@ RTP = {
     ]},
 }
 
+# 13.4.0: the bytes are those of the crate's unit-test fixtures.
+SKINNY = {
+    "out": "images/application/skinny_messages.svg",
+    "title": "Skinny: two messages in one segment",
+    "subtitle": "frame 13 of ndpi_sccp_hw_conf_register.pcapng, TCP 46461 → 2000 · 316 bytes, header version 0x12, little-endian",
+    "desc": "The TCP payload of frame 13 of ndpi_sccp_hw_conf_register.pcapng, 32 bits per row, two Skinny messages one after the other, each opened by a twelve-byte little-endian header: a data length, a header version and a message identifier. The first message has a data length of 4, header version 0x12 and identifier 0x000F: the identifier alone, no body. The second has a data length of 296, header version 0x12 and identifier 0x0010, then 292 bytes of body; SkinnyMessage::messages gives the two messages in order, the header fields as numbers, the body as borrowed bytes, and rest() the bytes after a message.",
+    "palette": "app",
+    "fields": [
+        {"label": "data_length · 4", "hex": "04000000", "color": "orange", "emph": True},
+        {"label": "header_version · 0x12", "hex": "12000000", "color": "yellow"},
+        {"label": "message_id · 0x000F", "hex": "0f000000", "color": "cream"},
+        {"label": "data_length · 296", "hex": "28010000", "color": "orange", "emph": True},
+        {"label": "header_version · 0x12", "hex": "12000000", "color": "yellow"},
+        {"label": "message_id · 0x0010", "hex": "10000000", "color": "cream"},
+        {"label": "Body", "hex": "09000000"},
+        {"skip": "… 288 more bytes of body, not decoded"},
+    ],
+    "card": {"title": "SkinnyMessage::messages", "width": 260, "fields": [
+        {"name": "1 · data_length", "value": "4 · the identifier, no body", "color": "orange", "arrow": 0},
+        {"name": "1 · header_version", "value": "0x12", "color": "yellow", "arrow": 1, "arrow_color": "dark"},
+        {"name": "1 · message_id", "value": "0x000F · a number, no name", "color": "cream", "arrow": 2, "arrow_color": "dark"},
+        {"name": "1 · rest()", "value": "&[u8], 304 · the next message", "arrow": 3, "arrow_color": "gray"},
+        {"name": "2 · data_length", "value": "296 = 4 + 292", "color": "orange"},
+        {"name": "2 · message_id", "value": "0x0010", "color": "cream", "arrow": 5, "arrow_color": "dark"},
+        {"name": "2 · body", "value": "&[u8], 292 · not decoded", "arrow": 6, "arrow_color": "gray"},
+        {"name": "the segment", "value": "12 + 12 + 292 = 316 bytes"},
+    ]},
+}
+
+ONCRPC = {
+    "out": "images/application/oncrpc_call.svg",
+    "title": "ONC RPC: a call, in XDR",
+    "subtitle": "frame 1 of ndpi_nfsv2.pcap, UDP 3289 → 111 · 64 bytes, a call to the portmapper (rpcbind version 3, GETADDR)",
+    "desc": "The UDP payload of frame 1 of ndpi_nfsv2.pcap, 32 bits per row, every field a big-endian XDR integer: the transaction identifier 0x3841169f, the message type 0 for a call, the RPC version 2, program 100000, the portmapper, its version 3 and procedure 3; then the credentials, flavor 0 for AUTH_NONE and a length of 0, and the verifier, flavor 0 and a length of 0; then 24 bytes of arguments, which start with 100005, the program number of mountd. OncRpcMessage keeps the identifier and a call with the program, its version, the procedure, the two OncRpcAuth and the arguments as borrowed bytes.",
+    "palette": "app",
+    "fields": [
+        {"label": "xid", "hex": "3841169f", "color": "cream"},
+        {"label": "msg_type · 0, call", "hex": "00000000", "color": "orange", "emph": True},
+        {"label": "rpcvers · 2", "hex": "00000002", "color": "orange"},
+        {"label": "program · 100000", "hex": "000186a0", "color": "yellow", "emph": True},
+        {"label": "version · 3", "hex": "00000003", "color": "yellow"},
+        {"label": "procedure · 3", "hex": "00000003", "color": "yellow"},
+        {"label": "credentials · flavor 0", "hex": "00000000"},
+        {"label": "credentials · length 0", "hex": "00000000"},
+        {"label": "verifier · flavor 0", "hex": "00000000"},
+        {"label": "verifier · length 0", "hex": "00000000"},
+        {"label": "arguments · 100005", "hex": "000186a5"},
+        {"skip": "… 20 more bytes of arguments, not decoded"},
+    ],
+    "card": {"title": "OncRpcMessage", "width": 260, "fields": [
+        {"name": "xid", "value": "0x3841169f · its reply has it", "color": "cream", "arrow": 0, "arrow_color": "dark"},
+        {"name": "body", "value": "OncRpcBody::Call", "color": "orange", "arrow": 1},
+        {"name": "program, version, procedure", "value": "100000, 3, 3", "color": "yellow", "arrow": 3, "arrow_color": "dark"},
+        {"name": "program_name()", "value": "Some(\"portmapper\")", "color": "yellow"},
+        {"name": "credentials", "value": "OncRpcAuth · flavor 0, empty", "arrow": 6, "arrow_color": "gray"},
+        {"name": "verifier", "value": "OncRpcAuth · flavor 0, empty", "arrow": 8, "arrow_color": "gray"},
+        {"name": "arguments", "value": "&[u8], 24 · not decoded", "arrow": 10, "arrow_color": "gray"},
+    ]},
+}
+
 ALL = [IKE, RADIUS, RDP, RTPS, RTPS_DDS, STANAG, WIREGUARD, BACNET, DIS, DNP3, IEC104, VALMET_DNA,
-       NTP, MODBUS, POSTGRESQL, HTTP, DNS, TLS, JAVA_RMI, SIP, DCERPC, NMF, RTCP, RTP]
+       NTP, MODBUS, POSTGRESQL, HTTP, DNS, TLS, JAVA_RMI, SIP, DCERPC, NMF, RTCP, RTP, SKINNY, ONCRPC]

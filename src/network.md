@@ -80,8 +80,8 @@ pub fn try_from_network_parts(
 ) -> Result<Self, InternetError> {
     match protocol {
         NetworkProtocol::Arp => Ok(Self::from_arp(ArpPacket::try_from(payload)?)),
-        NetworkProtocol::Ipv4 => Ok(Self::from_ipv4(ipv4::Ipv4Packet::try_from(payload)?)),
-        NetworkProtocol::Ipv6 => Ok(Self::from_ipv6(ipv6::Ipv6Packet::try_from(payload)?)),
+        NetworkProtocol::Ipv4 => Self::try_from_ipv4(payload),
+        NetworkProtocol::Ipv6 => Self::try_from_ipv6(payload),
         NetworkProtocol::Profinet => {
             // Every RT frame is valid by its Frame ID; only a DCP Frame ID
             // must carry a readable DCP message (#133).

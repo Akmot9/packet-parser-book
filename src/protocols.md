@@ -45,6 +45,7 @@ A label written with "then" has a port rule and a blind rule: the port rule is t
 | `NMF` | blind | TCP | [NMF](./nmf.md) | 23 segments | 13.3.0 |
 | `NNTP` | port and blind | TCP 119, then any TCP port but 21, 25, 587 | rules 10, 13 of the [Application](./application.md#reading-the-table) | none | 9.0.0 |
 | `NTP` | port and blind | UDP 123, then any UDP port | [NTP](./ntp.md) | 1 308 datagrams | 5.0.0 or earlier |
+| `ONC RPC` | port | UDP 111, 2049, TCP 111, 2049 | [ONC RPC](./oncrpc.md) | 409 messages | 13.4.0 |
 | `OPC UA` | port and blind | TCP 4840, 12001, then any TCP port | rules 26, 65 of the [Application](./application.md#reading-the-table) | none | 5.0.0 or earlier |
 | `OpenVPN` | port | UDP 1194, TCP 1194 | rules 20, 21 of the [Application](./application.md#reading-the-table) | none | 10.4.0 |
 | `PostgreSQL` | port and blind | TCP 5432, then any TCP port | [PostgreSQL](./postgresql.md) | 276 segments | 5.0.0 or earlier |
@@ -57,6 +58,7 @@ A label written with "then" has a port rule and a blind rule: the port rule is t
 | `RTPS` | blind | UDP | [RTPS](./rtps.md) | 231 frames | 11.6.0 |
 | `S7Comm` | blind | TCP | rule 6 of the [Application](./application.md#reading-the-table) | counts and digests | 5.0.0 or earlier |
 | `SIP` | blind | TCP and UDP, any port | [SIP](./sip.md) | 201 frames | 13.2.0 |
+| `Skinny` | port | TCP 2000 | [Skinny](./skinny.md) | 933 messages in 656 segments | 13.4.0 |
 | `SMTP` | port and blind | TCP 25, 587, then any TCP port but 21, 119 | rules 9, 12 of the [Application](./application.md#reading-the-table) | none | 9.0.0 |
 | `SNMP` | port and blind | UDP 161, 162, then any TCP or UDP port | rules 1, 70 of the [Application](./application.md#reading-the-table) | none | 5.0.0 or earlier |
 | `SRVLOC` | port and blind | TCP 427, UDP 427, then any TCP or UDP port | rules 4, 5, 79 of the [Application](./application.md#reading-the-table) | none | 5.0.0 or earlier |

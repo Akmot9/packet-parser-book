@@ -18,10 +18,12 @@ mod ipsec;
 mod java_rmi;
 mod link_layer;
 mod nmf;
+mod oncrpc;
 mod remote_vpn;
 mod rtp;
 mod scada;
 mod sip;
+mod skinny;
 mod shared;
 mod tls;
 
